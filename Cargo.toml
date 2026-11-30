@@ -3,7 +3,6 @@ authors = ["Erin Power <xampprocky@gmail.com>"]
 build = "build.rs"
 categories = ["command-line-utilities", "development-tools", "visualization"]
 description = "Count your code, quickly."
-homepage = "https://tokei.rs"
 include = [
   "Cargo.lock",
   "Cargo.toml",
