@@ -1,9 +1,11 @@
-// 29 lines 17 code 7 comments 5 blanks
+// 31 lines 17 code 9 comments 5 blanks
 import "core:fmt"
 
 /*
  * Calculates the next number in the Collatz sequence
  *
+ * /* x must be positive. */
+ * Each branch advances the sequence by one step.
  * If `x` is divisible by two, the result is `x` divided by two
  * If `x` is not divisible by two, the result is `x` multiplied by three plus one
  */

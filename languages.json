@@ -1271,6 +1271,7 @@
       "extensions": ["odin"],
       "line_comment": ["//"],
       "multi_line_comments": [["/*", "*/"]],
+      "nested": true,
       "quotes": [["\\\"", "\\\""], ["'", "'"]]
     },
     "OpenScad": {
