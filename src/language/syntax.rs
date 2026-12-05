@@ -410,10 +410,16 @@ impl SyntaxCounter {
                 ))
             }
             RegexFamily::Rust => {
-                let rest = &lines[start..];
-                let comment_syntax = if rest.trim_start().starts_with(b"///") {
+                // A doc comment block starts at the first byte of a line (the
+                // caller passes every byte position of an untrimmed line), and
+                // only the current line is looked at.
+                if start != 0 && lines[start - 1] != b'\n' {
+                    return None;
+                }
+                let rest = lines[start..end].trim_start();
+                let comment_syntax = if rest.starts_with(b"///") {
                     b"///"
-                } else if rest.trim_start().starts_with(b"//!") {
+                } else if rest.starts_with(b"//!") {
                     b"//!"
                 } else {
                     return None;
@@ -424,7 +430,7 @@ impl SyntaxCounter {
                 let mut end_of_block = lines.len();
 
                 while let Some((start, end)) = stepper.next(lines) {
-                    if lines[start..].trim().starts_with(comment_syntax) {
+                    if lines[start..end].trim().starts_with(comment_syntax) {
                         trace!("{}", String::from_utf8_lossy(&lines[start..end]));
                         let line = lines[start..end].trim_start();
                         let stripped_line = &line[3.min(line.len())..];
