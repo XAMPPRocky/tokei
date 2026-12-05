@@ -32,6 +32,14 @@ pub(crate) struct SyntaxCounter {
     pub(crate) stack: Vec<&'static str>,
     pub(crate) quote_is_verbatim: bool,
     pub(crate) lf_embedded_language: Option<LanguageType>,
+    /// Whether the line currently being analysed contained code in plain
+    /// mode (outside of any comment or string literal). Used to classify
+    /// lines where a multi-line comment ends and code follows.
+    pub(crate) line_contained_code: bool,
+    /// Set when a word-like comment closer (e.g. POD's `=end`) was seen on
+    /// the current line: the rest of the line is directive text belonging
+    /// to the comment, not code.
+    pub(crate) line_close_is_directive: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -139,6 +147,8 @@ impl SyntaxCounter {
             stack: Vec::with_capacity(1),
             lf_embedded_language: None,
             quote: None,
+            line_contained_code: false,
+            line_close_is_directive: false,
         }
     }
 
@@ -225,6 +235,8 @@ impl SyntaxCounter {
     ) -> AnalysisReport {
         let mut ended_with_comments = false;
         let mut skip = 0;
+        self.line_contained_code = false;
+        self.line_close_is_directive = false;
         macro_rules! skip {
             ($skip:expr) => {{
                 skip = $skip - 1;
@@ -262,11 +274,21 @@ impl SyntaxCounter {
                 return AnalysisReport::ChildLanguage(child);
             }
 
-            let is_quote_or_multi_line = self
-                .parse_quote(window)
-                .or_else(|| self.parse_multi_line_comment(window));
+            let quote_match = self.parse_quote(window);
+            if let Some(skip_amount) = quote_match {
+                // A string literal is code: a line where a comment closes
+                // and a string starts (e.g. `*/ "text`) is not a comment.
+                if !(self.quote_is_doc_quote && config.treat_doc_strings_as_comments == Some(true))
+                    && !self.line_close_is_directive
+                    && self.stack.is_empty()
+                {
+                    self.line_contained_code = true;
+                }
+                skip!(skip_amount);
+                continue;
+            }
 
-            if let Some(skip_amount) = is_quote_or_multi_line {
+            if let Some(skip_amount) = self.parse_multi_line_comment(window) {
                 skip!(skip_amount);
                 continue;
             }
@@ -274,6 +296,16 @@ impl SyntaxCounter {
             if self.parse_line_comment(window) {
                 ended_with_comments = true;
                 break;
+            }
+
+            // In plain mode, any byte that was not consumed as part of a
+            // comment or string delimiter is code.
+            if self.quote.is_none()
+                && self.stack.is_empty()
+                && !self.line_close_is_directive
+                && !window[0].is_ascii_whitespace()
+            {
+                self.line_contained_code = true;
             }
         }
 
@@ -351,7 +383,10 @@ impl SyntaxCounter {
         } else if (whole_line_is_comment)() {
             true
         } else if started_in_comments {
-            true
+            // The line started inside a multi-line comment, but if the
+            // comment closed and actual code followed on the same line
+            // (e.g. `*/ int x;`), the line is code, not a comment.
+            !self.line_contained_code
         } else {
             (starts_with_comment)()
         }
@@ -666,6 +701,17 @@ impl SyntaxCounter {
             .map_or(false, |l| window.starts_with(l.as_bytes()))
         {
             let last = self.stack.pop().unwrap();
+
+            // A word-like closer (e.g. POD's `=end`, Ruby's `=end`) takes
+            // the rest of its line as directive text belonging to the
+            // comment, unlike bracket closers such as `*/`.
+            if last
+                .as_bytes()
+                .last()
+                .is_some_and(u8::is_ascii_alphanumeric)
+            {
+                self.line_close_is_directive = true;
+            }
 
             if log_enabled!(Trace) {
                 if self.stack.is_empty() {
