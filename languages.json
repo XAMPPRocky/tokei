@@ -197,6 +197,15 @@
       "extensions": ["blade"],
       "path_suffixes": [".blade.php"]
     },
+    "Blyx": {
+      "line_comment": ["//"],
+      "multi_line_comments": [["/*", "*/"]],
+      "nested": true,
+      "important_syntax": ["///", "//!"],
+      "quotes": [["\\\"", "\\\""]],
+      "env": ["blyx"],
+      "extensions": ["blyx"]
+    },
     "Bqn": {
       "name": "BQN",
       "line_comment": ["#"],
