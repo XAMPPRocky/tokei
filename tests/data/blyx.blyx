@@ -1,0 +1,22 @@
+//! 22 lines 14 code 5 comments 3 blanks
+/// Blyx sample for Tokei line counting tests.
+
+const SCALE: i64 = 2;
+
+/* outer /* nested */ comment */
+fn double(n: i64) -> i64 {
+    n * SCALE // inline comment
+}
+
+fn main() {
+    let msg = "not a // comment /* or block */";
+    let mut sum = 0;
+    for i in 1..=5 {
+        sum += double(i);
+    }
+    assert_eq!(sum, 30);
+    // final check
+    println!(msg);
+    println!(sum);
+    /* single-line block comment */
+}
