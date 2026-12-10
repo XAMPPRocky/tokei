@@ -375,10 +375,6 @@ impl SyntaxCounter {
 
         match regex_cache.family()? {
             RegexFamily::Markdown(md) => {
-                if !lines[start..end].contains_slice(b"```") {
-                    return None;
-                }
-
                 let opening_fence = md.starts_in_range(start, end)?;
                 let start_of_code = opening_fence.end();
                 let closing_fence = ENDING_MARKDOWN_REGEX.find(&lines[start_of_code..]);
