@@ -340,6 +340,17 @@ mod tests {
     }
 
     #[test]
+    fn markdown_long_line_with_unknown_fence_language() {
+        let line = format!("```unknown {}\n", "`a".repeat(128 * 1024));
+        let text = format!("{line}```rust\nfn main() {{}}\n```\n");
+        let stats = LanguageType::Markdown.parse_from_str(text, &Config::default());
+
+        assert_eq!(stats.blobs.len(), 1);
+        assert_stats(&stats.blobs[&LanguageType::Rust], 0, 1, 0);
+        assert_stats(&stats, 0, 0, 3);
+    }
+
+    #[test]
     fn lf_embedded_language_is_counted() {
         let file_text =
             fs::read_to_string(Path::new("tests").join("data").join("linguafranca.lf")).unwrap();
