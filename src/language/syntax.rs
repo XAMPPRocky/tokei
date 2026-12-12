@@ -284,6 +284,7 @@ impl SyntaxCounter {
         let mut ended_with_comments = false;
         let effective_end = end.min(file_non_ws_end);
         let regex_cache = RegexCache::build(self.shared.language, lines, start, end);
+        let has_html_captures = matches!(regex_cache.family(), Some(RegexFamily::HtmlLike(_)));
         let rust_next_line_doc = matches!(regex_cache.family(), Some(RegexFamily::Rust)) && {
             let after = lines[end..].trim_start();
             after.starts_with(b"///") || after.starts_with(b"//!")
@@ -326,7 +327,7 @@ impl SyntaxCounter {
                         break;
                     }
                 }
-            } else if !rust_next_line_doc {
+            } else if !rust_next_line_doc && !has_html_captures {
                 let triggers = &self.shared.plain_triggers;
                 match lines[i..effective_end]
                     .iter()
@@ -782,5 +783,22 @@ impl SyntaxCounter {
         } else {
             None
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{Config, LanguageType};
+
+    #[test]
+    fn html_capture_after_unclosed_quote_matches_master() {
+        let input = b"<p title=\"\n\\\"<script type=\"module\">\nlet x = 1;\n</script>\n";
+        let stats = LanguageType::Html.parse_from_slice(input, &Config::default());
+        assert_eq!(stats.code, 3);
+        let js = stats
+            .blobs
+            .get(&LanguageType::JavaScript)
+            .expect("expected embedded JavaScript stats");
+        assert_eq!(js.code, 2);
     }
 }
