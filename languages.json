@@ -436,6 +436,7 @@
       "extensions": ["daml"]
     },
     "Dart": {
+      "nested": true,
       "line_comment": ["//"],
       "multi_line_comments": [["/*", "*/"]],
       "quotes": [
