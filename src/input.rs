@@ -172,8 +172,11 @@ pub fn add_input(input: &str, languages: &mut Languages) -> bool {
         Ok(mut file) => {
             let contents = {
                 let mut contents = String::new();
-                file.read_to_string(&mut contents)
-                    .expect("Couldn't read file");
+                // `File::open` succeeds on a directory on Unix and the read fails, as it does
+                // for a file that is not UTF-8: report those as an input that cannot be parsed.
+                if file.read_to_string(&mut contents).is_err() {
+                    return false;
+                }
                 contents
             };
 
@@ -212,6 +215,19 @@ mod tests {
     use tokei::Config;
 
     use std::path::Path;
+
+    #[test]
+    fn an_input_that_cannot_be_read_as_text_is_not_parsed() {
+        let mut langs = Languages::new();
+        // A directory opens on Unix and fails on the read.
+        assert!(!add_input("tests", &mut langs));
+
+        let file = std::env::temp_dir().join(format!("tokei-input-{}.json", std::process::id()));
+        std::fs::write(&file, b"\xff\xfe{\"Rust\":{}}").unwrap();
+        let parsed = add_input(file.to_str().unwrap(), &mut langs);
+        std::fs::remove_file(&file).unwrap();
+        assert!(!parsed);
+    }
 
     #[test]
     fn formatting_print_matches_parse() {
