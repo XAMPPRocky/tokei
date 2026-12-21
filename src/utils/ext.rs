@@ -44,7 +44,8 @@ impl SliceExt for [u8] {
                 },
             );
 
-        if self[start..].is_empty() {
+        // A `\r` before the only line ending moves `end` before `start` (`\r\n ` gives 2..=0).
+        if start > end || self[start..].is_empty() {
             return &[];
         }
 
@@ -130,6 +131,15 @@ mod tests {
         assert_eq!([b'h', b'i'], [b' ', b'h', b'i'].trim());
         assert_eq!([b'h', b'i'], [b'h', b'i', b' '].trim());
         assert_eq!([b'h', b'i'], [b' ', b'h', b'i', b' '].trim());
+    }
+
+    #[test]
+    fn trim_first_and_last_line_of_whitespace_with_crlf_and_trailing_space() {
+        // A Lingua Franca `{= ... =}` body of only whitespace reaches this with `\r\n `.
+        assert!(b"\r\n ".trim_first_and_last_line_of_whitespace().is_empty());
+        assert!(b"\r\n \t"
+            .trim_first_and_last_line_of_whitespace()
+            .is_empty());
     }
 
     #[test]
