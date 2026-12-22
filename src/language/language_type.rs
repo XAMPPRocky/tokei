@@ -352,4 +352,22 @@ mod tests {
         let rust_stats = stats.blobs.get(&Rust).expect("should have a Rust entry");
         assert_stats(rust_stats, 2, 5, 1);
     }
+
+    #[test]
+    fn verbatim_string_opened_on_line_without_other_syntax() {
+        let text = "puts(1, \"x\")\nconstant s = `\n-- inside\n/* inside\n`\nputs(1, s)\n";
+
+        let stats = Phix.parse_from_str(text, &Config::default());
+
+        assert_stats(&stats, 0, 6, 0);
+    }
+
+    #[test]
+    fn verbatim_string_on_first_lines_of_file() {
+        let text = "constant s = `\n-- inside\n`\nputs(1, \"x\")\n";
+
+        let stats = Phix.parse_from_str(text, &Config::default());
+
+        assert_stats(&stats, 0, 4, 0);
+    }
 }
