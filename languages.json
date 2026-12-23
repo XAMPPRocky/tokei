@@ -197,6 +197,12 @@
       "extensions": ["blade"],
       "path_suffixes": [".blade.php"]
     },
+    "Blood": {
+      "line_comment": ["//"],
+      "quotes": [["\\\"\\\"\\\"", "\\\"\\\"\\\""], ["\\\"", "\\\""], ["'", "'"]],
+      "verbatim_quotes": [["r##\\\"", "\\\"##"], ["r#\\\"", "\\\"#"], ["r\\\"", "\\\""]],
+      "extensions": ["blood"]
+    },
     "Bqn": {
       "name": "BQN",
       "line_comment": ["#"],
