@@ -1,0 +1,46 @@
+// 46 lines 34 code 5 comments 7 blanks
+
+namespace greet
+
+/// A person to greet.
+/// Names are printed as they are.
+pub struct Person { name: str, age: u64 }
+
+pub fn greeting(p: Person) -> str {
+    // Interpolation works in plain strings
+    "hi ${p.name}, \"friend\" // not a comment"
+}
+
+pub fn usage() -> str {
+    """
+    usage: greet "NAME"
+
+    // still part of the string
+    """
+}
+
+pub fn count_quotes(s: str) -> u64 {
+    let n = 0
+    for i in 0..s.len() {
+        if s.byte(i) == '"' { n += 1 } // a lone double quote
+    }
+    n
+}
+
+test "raw strings" {
+    let dir = r"C:\"
+    // Backslashes do not escape in raw strings
+    let quoted = r#"
+// a "quoted" word
+"#
+    let nested = r##"
+// r#"raw"# inside raw
+"##
+    assert dir.len() == 3
+    assert count_quotes(quoted) == 2
+    assert count_quotes(nested) == 2
+}
+
+test "greeting" {
+    assert greeting(Person { name: "Ada", age: 36 }).starts_with("hi Ada")
+}

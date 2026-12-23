@@ -317,6 +317,7 @@ Bazel
 Bean
 Bicep
 Bitbake
+Blood
 BQN
 BrightScript
 C
