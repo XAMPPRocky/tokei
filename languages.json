@@ -974,6 +974,13 @@
       "line_comment": ["#"],
       "extensions": ["kaem"]
     },
+    "KerMl": {
+      "name": "KerML",
+      "line_comment": ["//"],
+      "multi_line_comments": [["//*", "*/"], ["/*", "*/"]],
+      "quotes": [["\\\"", "\\\""], ["'", "'"]],
+      "extensions": ["kerml"]
+    },
     "Koka": {
       "line_comment": ["//"],
       "multi_line_comments": [["/*", "*/"]],
@@ -1790,6 +1797,13 @@
       "quotes": [["\\\"", "\\\""]],
       "nested": true,
       "extensions": ["swg", "i"]
+    },
+    "SysMl": {
+      "name": "SysML",
+      "line_comment": ["//"],
+      "multi_line_comments": [["//*", "*/"], ["/*", "*/"]],
+      "quotes": [["\\\"", "\\\""], ["'", "'"]],
+      "extensions": ["sysml"]
     },
     "SystemVerilog": {
       "line_comment": ["//"],
