@@ -419,6 +419,7 @@ Julius
 Just
 KakouneScript
 KaemFile
+KerML
 Koka
 Kotlin
 Lean
@@ -510,6 +511,7 @@ Svelte
 Svg
 Swift
 Swig
+SysML
 SystemVerilog
 Slint
 Tact
