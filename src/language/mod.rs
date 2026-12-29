@@ -170,7 +170,47 @@ impl AddAssign for Language {
         self.blanks += rhs.blanks;
         self.code += rhs.code;
         self.reports.extend(mem::take(&mut rhs.reports));
-        self.children.extend(mem::take(&mut rhs.children));
+        for (lang, reports) in mem::take(&mut rhs.children) {
+            self.children.entry(lang).or_default().extend(reports);
+        }
         self.inaccurate |= rhs.inaccurate;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    #[test]
+    fn add_assign_merges_overlapping_child_language_reports() {
+        let mut lhs = Language::new();
+        lhs.children.insert(
+            LanguageType::JavaScript,
+            vec![Report::new(PathBuf::from("a.html"))],
+        );
+
+        let mut rhs = Language::new();
+        rhs.children.insert(
+            LanguageType::JavaScript,
+            vec![Report::new(PathBuf::from("b.html"))],
+        );
+        rhs.children.insert(
+            LanguageType::Css,
+            vec![Report::new(PathBuf::from("c.html"))],
+        );
+
+        lhs += rhs;
+
+        let js_reports = lhs
+            .children
+            .get(&LanguageType::JavaScript)
+            .expect("JavaScript child reports should exist");
+        assert_eq!(js_reports.len(), 2);
+        let css_reports = lhs
+            .children
+            .get(&LanguageType::Css)
+            .expect("Css child reports from rhs should be preserved");
+        assert_eq!(css_reports.len(), 1);
     }
 }
