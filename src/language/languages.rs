@@ -144,8 +144,13 @@ impl<'a> IntoIterator for &'a mut Languages {
 impl AddAssign<BTreeMap<LanguageType, Language>> for Languages {
     fn add_assign(&mut self, rhs: BTreeMap<LanguageType, Language>) {
         for (name, language) in rhs {
-            if let Some(result) = self.inner.get_mut(&name) {
-                *result += language;
+            match self.inner.entry(name) {
+                btree_map::Entry::Occupied(mut entry) => {
+                    *entry.get_mut() += language;
+                }
+                btree_map::Entry::Vacant(entry) => {
+                    entry.insert(language);
+                }
             }
         }
     }
@@ -162,5 +167,46 @@ impl Deref for Languages {
 impl DerefMut for Languages {
     fn deref_mut(&mut self) -> &mut BTreeMap<LanguageType, Language> {
         &mut self.inner
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Report;
+    use std::path::PathBuf;
+
+    #[test]
+    fn add_assign_inserts_languages_absent_from_lhs() {
+        let mut lhs = Languages::new();
+        let mut rhs_map = BTreeMap::new();
+        let mut rust = Language::new();
+        rust.code = 42;
+        rust.reports.push(Report::new(PathBuf::from("src/lib.rs")));
+        rhs_map.insert(LanguageType::Rust, rust);
+
+        lhs += rhs_map;
+
+        let merged = lhs
+            .get(&LanguageType::Rust)
+            .expect("language present only in rhs must be inserted");
+        assert_eq!(merged.code, 42);
+        assert_eq!(merged.reports.len(), 1);
+
+        let mut rhs_more = BTreeMap::new();
+        let mut rust_more = Language::new();
+        rust_more.code = 8;
+        rust_more
+            .reports
+            .push(Report::new(PathBuf::from("src/main.rs")));
+        rhs_more.insert(LanguageType::Rust, rust_more);
+
+        lhs += rhs_more;
+
+        let merged = lhs
+            .get(&LanguageType::Rust)
+            .expect("existing language must still be present after second merge");
+        assert_eq!(merged.code, 50);
+        assert_eq!(merged.reports.len(), 2);
     }
 }
