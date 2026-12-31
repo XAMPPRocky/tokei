@@ -311,6 +311,7 @@ Autoconf
 AutoHotKey
 Automake
 AWK
+BAIFAI
 Bash
 Batch
 Bazel

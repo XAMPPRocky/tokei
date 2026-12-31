@@ -146,6 +146,12 @@
       "shebangs": ["#!/bin/awk -f"],
       "extensions": ["awk"]
     },
+    "Baifai": {
+      "name": "BAIFAI",
+      "line_comment": [";"],
+      "quotes": [["\\\"", "\\\""]],
+      "extensions": ["bfc", "bfp"]
+    },
     "Ballerina": {
       "line_comment": ["//", "#"],
       "quotes": [
