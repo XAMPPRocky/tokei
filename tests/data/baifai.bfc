@@ -1,0 +1,33 @@
+; 33 lines 21 code 5 comments 7 blanks
+module sample
+
+; A result that the strict build proves
+fn percent (i) -> i
+  ! (& (>= $ret 0) (<= $ret 100)) ; $ret is the result
+  = (clamp $0 0 100)
+
+; Types with several cases are taken apart with match
+adt Shape = Circle(i) | Rect(i i) | Dot
+
+fn area (Shape) -> i =
+  (match $0
+    ((Rect w h) (smul w h))
+    ((Circle r) (smul 3 (smul r r)))
+    (Dot 0))
+
+; A semicolon in a text is no comment
+fn label (i) -> str =
+  (if (== (% $0 15) 0) "FizzBuzz; both"
+    (if (== (% $0 3) 0) "Fizz"
+      (if (== (% $0 5) 0) "Buzz"
+        (i64_to_str $0))))
+
+; Tests
+test sizes =
+  (assert (== (@area (Rect 3 4)) 12))
+
+test labels =
+  (assert (== (@label 30) "FizzBuzz; both"))
+
+test limits =
+  (assert (== (@percent 127) 100))
