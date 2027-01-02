@@ -248,6 +248,8 @@ impl Cli {
 - <Language>:<CategoryName>:<pattern> (matches only that language)
 - <FolderName> (shorthand for <FolderName>:<FolderName>/**/*, \
 i.e. adding a category for all files in that particular folder)
+Globs match paths relative to each directory argument. For explicit files, \
+paths are relative to the working directory. Absolute paths outside it stay absolute.
 E.g., --classify Tests:**/*.test.js or --classify \
 JavaScript:Benchmarks:**/*_bench.* or --classify tests",
                     ),
@@ -581,6 +583,18 @@ Or use the 'all' feature:
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn classify_help_explains_which_paths_globs_match() {
+        let help = Cli::build_command()
+            .term_width(0)
+            .render_long_help()
+            .to_string();
+
+        assert!(help.contains("relative to each directory argument"));
+        assert!(help.contains("relative to the working directory"));
+        assert!(help.contains("stay absolute"));
+    }
 
     #[test]
     fn test_classify_flag_single_pattern() {
