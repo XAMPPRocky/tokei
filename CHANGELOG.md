@@ -6,6 +6,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [15.0.0](https://github.com/XAMPPRocky/tokei/compare/v14.0.0...v15.0.0) - 2026-09-06
+
+### Added
+
+- Added C3 programming language. ([#1319](https://github.com/XAMPPRocky/tokei/pull/1319))
+
+### Other
+
+- Add support for Godot TextScene(tscn)
+- Update strum/strum_macros to 0.28.0
+- Bump toml from 0.8 to 0.9 ([#1346](https://github.com/XAMPPRocky/tokei/pull/1346))
+- Add Laravel Blade language support ([#1353](https://github.com/XAMPPRocky/tokei/pull/1353))
+- Add Djot language support in languages.json ([#1321](https://github.com/XAMPPRocky/tokei/pull/1321))
+- Update strum/strum_macros to 0.27.2 ([#1316](https://github.com/XAMPPRocky/tokei/pull/1316))
+
+## [14.0.0](https://github.com/XAMPPRocky/tokei/compare/v13.0.0...v14.0.0) - 2025-12-26
+
+### Added
+
+- add support for C++20 modules ([#1278](https://github.com/XAMPPRocky/tokei/pull/1278))
+- Add language support for Ark TypeScript ([#1300](https://github.com/XAMPPRocky/tokei/pull/1300))
+
+### Other
+
+- Fix downcast type mismatches in clap_builder ([#1310](https://github.com/XAMPPRocky/tokei/pull/1310))
+- remove tokei.rs references
+- Add support for Koka ([#1306](https://github.com/XAMPPRocky/tokei/pull/1306))
+- Stop recommending comma-separated CLI args ([#1305](https://github.com/XAMPPRocky/tokei/pull/1305))
+- Update clap-cargo from 0.13 to 0.18 ([#1298](https://github.com/XAMPPRocky/tokei/pull/1298))
+
 ## [13.0.0-alpha.9](https://github.com/XAMPPRocky/tokei/compare/v13.0.0-alpha.8...v13.0.0-alpha.9) - 2025-07-21
 
 ### Other
