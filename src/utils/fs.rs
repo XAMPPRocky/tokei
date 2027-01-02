@@ -33,7 +33,7 @@ pub fn get_all_files<A: AsRef<Path>>(
         })
         .unwrap_or_default();
 
-    // Keep base paths as references - classification patterns are relative to these
+    // Files found during a directory walk are matched relative to the search root.
     let base_paths: Vec<&Path> = paths.iter().map(|p| p.as_ref()).collect();
 
     let mut paths = paths.iter();
@@ -108,22 +108,25 @@ pub fn get_all_files<A: AsRef<Path>>(
 
     let process = |(entry, language): (DirEntry, LanguageType)| {
         // Determine classification before consuming the entry
-        let classification = if !classification_patterns.is_empty() {
-            base_paths.iter().find_map(|base| {
-                entry
-                    .path()
-                    .strip_prefix(base)
-                    .ok()
-                    .and_then(|relative_to_base| {
-                        classification::classify_file(
-                            relative_to_base,
-                            &language,
-                            &classification_patterns,
-                        )
-                    })
-            })
-        } else {
+        let classification = if classification_patterns.is_empty() {
             None
+        } else if entry.depth() == 0 {
+            // Explicit files are matched relative to the working directory.
+            let path = entry.path();
+            let relative = if path.is_absolute() {
+                std::env::current_dir()
+                    .ok()
+                    .and_then(|cwd| path.strip_prefix(cwd).ok())
+                    .unwrap_or(path)
+            } else {
+                path.strip_prefix(".").unwrap_or(path)
+            };
+            classification::classify_file(relative, &language, &classification_patterns)
+        } else {
+            base_paths.iter().find_map(|base| {
+                let relative = entry.path().strip_prefix(base).ok()?;
+                classification::classify_file(relative, &language, &classification_patterns)
+            })
         };
 
         let result = language.parse(entry.into_path(), config);
@@ -519,6 +522,26 @@ mod tests {
         );
 
         assert!(languages.get(LANGUAGE).is_some());
+    }
+
+    #[test]
+    fn test_classification_of_explicit_file_uses_working_directory() {
+        let config = Config {
+            classifications: Some(vec!["Tests:tests/**/*.go".to_string()]),
+            ..Config::default()
+        };
+
+        for file in [
+            std::path::PathBuf::from("tests/data/go.go"),
+            std::path::PathBuf::from("./tests/data/go.go"),
+            std::env::current_dir().unwrap().join("tests/data/go.go"),
+        ] {
+            let mut languages = Languages::new();
+            super::get_all_files(&[&file], &[], &mut languages, &config);
+
+            let report = &languages[&LanguageType::Go].reports[0];
+            assert_eq!(report.classification.as_deref(), Some("Tests"), "{file:?}");
+        }
     }
 
     #[test]
